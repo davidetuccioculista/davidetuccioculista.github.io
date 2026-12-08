@@ -610,33 +610,40 @@ async function selezionaSede(idx) {
   state.sedaSelezionata = state.sedi[idx];
   state.sedute = state.sedi[idx].sedute;
   state.giorniDisponibili = new Set(); state.giorniPieni = new Set(); state.giorniLiberi = new Set();
-  const slotPerGiorno = {};
   for (const r of state.sedute) {
     const ts = r.fields.data?.value;
     if (typeof ts !== "number") continue;
-    const key = toDateKey(new Date(ts));
-    state.giorniDisponibili.add(key);
-    const oraInizio = r.fields.oraInizio?.value;
-    const oraFine   = r.fields.oraFine?.value;
-    if (oraInizio && oraFine) {
-      const durata = 30;
-      const totale = Math.floor((oraFine - oraInizio) / (durata * 60000));
-      slotPerGiorno[key] = (slotPerGiorno[key] || 0) + totale;
-    }
+    state.giorniDisponibili.add(toDateKey(new Date(ts)));
   }
   try {
     const allPren = await ckQuery("PrenotazioneWeb");
-    const occupatiPerGiorno = {};
-    for (const r of allPren) {
-      const ts = r.fields.dataOra?.value;
-      if (typeof ts !== "number") continue;
-      const key = toDateKey(new Date(ts));
-      occupatiPerGiorno[key] = (occupatiPerGiorno[key] || 0) + 1;
-    }
+    const toMinuti = ts => { const d = new Date(ts); return d.getHours() * 60 + d.getMinutes(); };
     for (const key of state.giorniDisponibili) {
-      const totale   = slotPerGiorno[key] || 0;
-      const occupati = occupatiPerGiorno[key] || 0;
-      if (occupati >= totale) state.giorniPieni.add(key);
+      const occupate = allPren
+        .filter(r => {
+          const ts = r.fields.dataOra?.value;
+          return typeof ts === "number" && toDateKey(new Date(ts)) === key;
+        })
+        .map(r => {
+          const inizio = toMinuti(r.fields.dataOra.value);
+          return { inizio, fine: inizio + (r.fields.durata?.value || 30) };
+        });
+      // stessa logica di caricaSlot(): il giorno è pieno solo se nessuno slot da 30' è libero
+      let liberi = 0;
+      for (const seduta of state.sedute) {
+        const ts = seduta.fields.data?.value;
+        if (typeof ts !== "number" || toDateKey(new Date(ts)) !== key) continue;
+        const ini = seduta.fields.oraInizio?.value;
+        const fin = seduta.fields.oraFine?.value;
+        if (!ini || !fin) continue;
+        const fineMin = toMinuti(fin);
+        let cur = toMinuti(ini);
+        while (cur + 30 <= fineMin) {
+          const busy = occupate.some(p => cur < p.fine && cur + 30 > p.inizio);
+          if (!busy) { liberi++; cur += 30; } else { cur += 5; }
+        }
+      }
+      if (liberi === 0) state.giorniPieni.add(key);
       else state.giorniLiberi.add(key);
     }
   } catch(e) {
