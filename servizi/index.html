@@ -2,13 +2,18 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>Servizi — Dr. Davide Tucci</title>
+  <script>document.documentElement.classList.add("js");</script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --black: #1d1d1f; --gray: #6e6e73; --light-gray: #f5f5f7; --white: #ffffff; --nav-height: 64px; }
+    :root {
+      --black: #1d1d1f; --gray: #6e6e73; --light-gray: #f5f5f7; --white: #ffffff;
+      --nav-height: 64px;
+    }
     html { scroll-behavior: smooth; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; color: var(--black); background: var(--white); -webkit-font-smoothing: antialiased; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif; color: var(--black); background: var(--white); -webkit-font-smoothing: antialiased; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--black); outline-offset: 3px; border-radius: 6px; }
 
     /* ── NAV DESKTOP ── */
     nav { position: fixed; top: 0; left: 0; right: 0; height: var(--nav-height); background: rgba(255,255,255,0.85); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,0.08); z-index: 1000; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 48px; }
@@ -51,49 +56,62 @@
     .hero h1 { font-size: clamp(36px, 5.5vw, 64px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; color: var(--black); opacity: 0; animation: fadeUp 0.8s ease forwards 0.1s; }
     .hero h1 span { color: var(--gray); font-weight: 300; }
     .hero-sub { font-size: clamp(16px, 1.8vw, 19px); color: var(--gray); margin-top: 20px; line-height: 1.65; opacity: 0; animation: fadeUp 0.8s ease forwards 0.25s; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* ── SERVICES ── */
-    .services-section { padding: 20px 24px 120px; max-width: 1060px; margin: 0 auto; }
-    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .service-card { background: var(--light-gray); border-radius: 20px; padding: 40px 32px; display: flex; flex-direction: column; gap: 12px; transition: transform 0.25s, box-shadow 0.25s; }
-    .service-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
-    .service-name { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--black); line-height: 1.2; }
-    .service-desc { font-size: 14px; color: var(--gray); line-height: 1.7; flex: 1; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
-    .service-cta { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 13px; font-weight: 500; color: var(--black); text-decoration: none; border-bottom: 1px solid rgba(0,0,0,0.2); padding-bottom: 2px; width: fit-content; transition: border-color 0.2s; }
-    .service-cta:hover { border-color: var(--black); }
+    /* ── TILE ── */
+    .tiles { padding: 12px 12px 0; }
+    .tile { --bg: var(--light-gray); --fg: var(--black); --sub: #6e6e73; --glow-a: #e6e6eb; --glow-b: #cdcdd4;
+      position: relative; display: grid; grid-template-columns: 1fr 1fr; max-width: 1400px; min-height: clamp(560px, 50vw, 700px); margin: 0 auto 12px; border-radius: 28px; overflow: hidden; background: var(--bg); color: var(--fg); scroll-margin-top: calc(var(--nav-height) + 12px); }
+    .tile.dark { --bg: #000000; --fg: #f5f5f7; --sub: #a1a1a6; --glow-a: #3b3b40; --glow-b: #0d0d0e; }
 
-    /* ── CTA BANNER ── */
-    .cta-banner { background: var(--black); border-radius: 24px; margin: 0 24px 80px; padding: 80px 64px; text-align: center; }
-    .cta-banner .section-eyebrow { color: rgba(255,255,255,0.5); margin-bottom: 14px; }
-    .cta-banner .section-title { font-size: clamp(26px, 3.5vw, 44px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; color: var(--white); margin-bottom: 16px; }
-    .cta-banner .section-body { font-size: 16px; color: rgba(255,255,255,0.6); margin: 0 auto 40px; max-width: 500px; line-height: 1.8; }
-    .btn-white { background: var(--white); color: var(--black); text-decoration: none; padding: 14px 32px; border-radius: 980px; font-size: 15px; font-weight: 600; display: inline-block; transition: opacity 0.2s, transform 0.2s; }
+    .tile-text { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 64px clamp(32px, 6vw, 96px); position: relative; z-index: 1; }
+    .tile.flip .tile-text { order: 2; }
+    .tile h2 { font-size: clamp(32px, 4.4vw, 56px); font-weight: 600; letter-spacing: -0.025em; line-height: 1.07; }
+    .tile p { font-size: clamp(17px, 1.6vw, 21px); line-height: 1.4; letter-spacing: 0.002em; color: var(--sub); margin-top: 20px; max-width: 24em; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+    .btn-primary { display: inline-block; margin-top: 32px; background: var(--black); color: var(--white); text-decoration: none; padding: 15px 30px; border-radius: 980px; font-size: 15px; font-weight: 500; transition: background 0.2s, transform 0.2s; }
+    .btn-primary:hover { background: #3a3a3c; transform: translateY(-1px); }
+    .btn-white { display: inline-block; margin-top: 32px; background: var(--white); color: var(--black); text-decoration: none; padding: 15px 34px; border-radius: 980px; font-size: 15px; font-weight: 600; transition: opacity 0.2s, transform 0.2s; }
     .btn-white:hover { opacity: 0.9; transform: translateY(-1px); }
 
+    .tile-media { position: relative; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 26%); mask-image: linear-gradient(to right, transparent 0, #000 26%); }
+    .tile.flip .tile-media { order: 1; -webkit-mask-image: linear-gradient(to left, transparent 0, #000 26%); mask-image: linear-gradient(to left, transparent 0, #000 26%); }
+    .tile-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+    .tile-media.ph { background: radial-gradient(120% 90% at 65% 40%, var(--glow-a) 0%, var(--glow-b) 75%); }
+    .js .tile-media img { transform: scale(1.07); transition: transform 1.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .js .tile.in .tile-media img { transform: scale(1); }
+
+    /* tile finale */
+    .tile.closing { display: block; text-align: center; min-height: 0; padding: clamp(80px, 12vw, 140px) 24px; }
+    .tile.closing h2 { font-size: clamp(34px, 5vw, 64px); }
+    .tile.closing p { margin: 20px auto 0; }
+    
+    .tile.closing .btn-white { margin-top: 36px; }
+
     /* ── FOOTER ── */
-    footer { border-top: 1px solid rgba(0,0,0,0.08); padding: 52px 80px 36px; }
-    .footer-inner { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; padding-bottom: 40px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+    footer { background: var(--light-gray); margin-top: 12px; padding: 52px 80px 28px; }
+    .footer-inner { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; padding-bottom: 28px; border-bottom: 1px solid rgba(0,0,0,0.12); max-width: 1024px; margin: 0 auto; }
     .footer-brand img { height: 32px; margin-bottom: 14px; display: block; }
-    .footer-brand p { font-size: 13px; color: var(--gray); line-height: 1.8; }
+    .footer-brand p { font-size: 12px; color: var(--gray); line-height: 1.8; }
     .footer-brand a { color: inherit; }
-    .footer-col h4 { font-size: 13px; font-weight: 600; color: var(--black); margin-bottom: 16px; }
+    .footer-col h4 { font-size: 12px; font-weight: 600; color: var(--black); margin-bottom: 12px; }
     .footer-col ul { list-style: none; }
-    .footer-col ul li { margin-bottom: 12px; }
-    .footer-col ul li a { font-size: 13px; color: var(--gray); text-decoration: none; transition: color 0.2s; }
-    .footer-col ul li a:hover { color: var(--black); }
-    .footer-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; flex-wrap: wrap; gap: 12px; }
+    .footer-col ul li { margin-bottom: 8px; }
+    .footer-col ul li a { font-size: 12px; color: var(--gray); text-decoration: none; transition: color 0.2s; }
+    .footer-col ul li a:hover { color: var(--black); text-decoration: underline; }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; margin: 16px auto 0; flex-wrap: wrap; gap: 12px; max-width: 1024px; }
     .footer-bottom p { font-size: 12px; color: var(--gray); }
     .footer-bottom-links { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
     .footer-bottom-links a { font-size: 12px; color: var(--gray); text-decoration: none; transition: color 0.2s; }
-    .footer-bottom-links a:hover { color: var(--black); }
-
-    /* ── ANIMATIONS ── */
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .footer-bottom-links a:hover { color: var(--black); text-decoration: underline; }
 
     /* ── RESPONSIVE ── */
-    @media (max-width: 1024px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 820px) {
+      .tiles { padding: 8px 8px 0; }
+      .tile { grid-template-columns: 1fr; min-height: 0; border-radius: 24px; margin-bottom: 8px; }
+      .tile-text, .tile.flip .tile-text { order: 0; align-items: center; text-align: center; padding: 56px 24px 24px; }
+      .tile p { max-width: 28em; }
+      .tile-media, .tile.flip .tile-media { order: 1; height: 420px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%); mask-image: linear-gradient(to bottom, transparent 0, #000 24%); }
+    }
     @media (max-width: 768px) {
       nav { padding: 0 16px; grid-template-columns: 1fr auto 1fr; }
       .nav-left, .nav-right { display: none; }
@@ -101,12 +119,14 @@
       .nav-logo img { height: 38px; }
       .nav-mobile-left { display: flex; align-items: center; justify-content: flex-start; }
       .nav-hamburger { background: none; border: none; cursor: pointer; padding: 8px 8px 8px 0; color: var(--black); line-height: 0; }
-      .services-grid { grid-template-columns: 1fr; }
-      .cta-banner { margin: 0 16px 60px; padding: 56px 28px; }
       footer { padding: 40px 20px 28px; }
       .footer-inner { grid-template-columns: 1fr; gap: 28px; }
       .footer-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
       .footer-bottom-links { gap: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js .tile-media img { transform: none; transition: none; }
     }
   </style>
 </head>
@@ -182,64 +202,93 @@
   <p class="hero-sub">Diagnosi accurate, percorsi terapeutici personalizzati e un approccio centrato sulla persona per la salute dei tuoi occhi.</p>
 </div>
 
-<!-- SERVIZI -->
-<section class="services-section">
-  <div class="services-grid">
-    <div class="service-card reveal">
-      <h2 class="service-name">Visita Oculistica Completa</h2>
-      <p class="service-desc">Valutazione completa dell'occhio e della funzione visiva, comprensiva di esame della refrazione, del segmento anteriore, della pressione intraoculare e del fondo oculare.</p>
-      <a href="/prenotazioni/" class="service-cta">Prenota ora una visita &#8594;</a>
-    </div>
-    <div class="service-card reveal">
-      <h2 class="service-name">Chirurgia della Cataratta</h2>
-      <p class="service-desc">Consulenza pre-operatoria finalizzata alla scelta del miglior percorso di trattamento, gestione dell'intero iter chirurgico e follow-up post-operatorio.</p>
-      <a href="/prenotazioni/" class="service-cta">Prenota ora una visita &#8594;</a>
-    </div>
-    <div class="service-card reveal">
-      <h2 class="service-name">Miopia, Ipermetropia e Astigmatismo</h2>
-      <p class="service-desc">Diagnosi e correzione dei principali difetti refrattivi attraverso un esame della refrazione accurato, con prescrizione per occhiali o lenti a contatto e consulenza per eventuale correzione chirurgica.</p>
-      <a href="/prenotazioni/" class="service-cta">Prenota ora una visita &#8594;</a>
-    </div>
-    <div class="service-card reveal">
-      <h2 class="service-name">Glaucoma</h2>
-      <p class="service-desc">Valutazione completa per la diagnosi e il monitoraggio del glaucoma, con definizione del percorso terapeutico più appropriato e controlli periodici per valutare l'efficacia della terapia nel tempo.</p>
-      <a href="/prenotazioni/" class="service-cta">Prenota ora una visita &#8594;</a>
-    </div>
-    <div class="service-card reveal">
-      <h2 class="service-name">Maculopatia</h2>
-      <p class="service-desc">Diagnosi e monitoraggio delle patologie maculari attraverso valutazione clinica accurata e strumentale, con definizione del percorso terapeutico più adeguato e controlli periodici.</p>
-      <a href="/prenotazioni/" class="service-cta">Prenota ora una visita &#8594;</a>
-    </div>
-    <div class="service-card reveal">
-      <h2 class="service-name">Patologie Corneali</h2>
-      <p class="service-desc">Diagnosi e gestione delle principali patologie della cornea, tra le quali cheratocono, distrofie corneali e ulcere corneali, con indicazione al più adeguato percorso diagnostico e terapeutico, anche chirurgico.</p>
-      <a href="/prenotazioni/" class="service-cta">Prenota ora una visita &#8594;</a>
-    </div>
-    <div class="service-card reveal">
-      <h2 class="service-name">Occhio Secco</h2>
-      <p class="service-desc">Valutazione completa del film lacrimale per la sindrome dell'occhio secco, con definizione della terapia più adeguata — farmacologica o fisica — per bruciore, lacrimazione e sensazione di corpo estraneo.</p>
-      <a href="/prenotazioni/" class="service-cta">Prenota ora una visita &#8594;</a>
-    </div>
-    <div class="service-card reveal">
-      <h2 class="service-name">Pressione Intraoculare</h2>
-      <p class="service-desc">Misurazione della pressione all'interno dell'occhio, controllo fondamentale per la diagnosi precoce del glaucoma e per il monitoraggio di pazienti a rischio o già in terapia.</p>
-      <a href="/prenotazioni/" class="service-cta">Prenota ora una visita &#8594;</a>
-    </div>
-    <div class="service-card reveal">
-      <h2 class="service-name">OCT Retinico</h2>
-      <p class="service-desc">Tomografia a coerenza ottica non invasiva ad altissima risoluzione degli strati retinici. Indispensabile per la diagnosi e il follow-up di maculopatie, glaucoma, edema retinico e neuropatie ottiche.</p>
-      <a href="/prenotazioni/" class="service-cta">Prenota ora una visita &#8594;</a>
-    </div>
-  </div>
-</section>
+<!-- TILE -->
+<main class="tiles">
 
-<!-- CTA -->
-<div class="cta-banner reveal">
-  <p class="section-eyebrow">Prenota ora</p>
-  <h2 class="section-title">Prenditi cura della<br/>tua vista oggi.</h2>
-  <p class="section-body">Scegli il giorno e l'orario più comodi per te. La prenotazione è rapida e immediata.</p>
-  <a href="/prenotazioni/" class="btn-white">Prenota una visita</a>
-</div>
+  <section class="tile dark" id="s-visita">
+    <div class="tile-text">
+      <h2>Visita Oculistica Completa</h2>
+      <p>Valutazione completa dell'occhio e della funzione visiva, comprensiva di esame della refrazione, del segmento anteriore, della pressione intraoculare e del fondo oculare.</p>
+      <a href="/prenotazioni/" class="btn-white">Prenota una visita</a>
+    </div>
+    <div class="tile-media">
+      <img src="img/visita-oculistica.jpeg" width="768" height="1024" alt="Visita oculistica completa" />
+    </div>
+  </section>
+
+  <section class="tile flip" id="s-cataratta">
+    <div class="tile-text">
+      <h2>Chirurgia della Cataratta</h2>
+      <p>Consulenza pre-operatoria finalizzata alla scelta del miglior percorso di trattamento, gestione dell'intero iter chirurgico e follow-up post-operatorio.</p>
+      <a href="/prenotazioni/" class="btn-primary">Prenota una visita</a>
+    </div>
+    <div class="tile-media">
+      <img src="img/cataratta.jpg" width="768" height="1024" alt="Visita oculistica completa" />
+    </div>
+  </section>
+
+  <section class="tile dark" id="s-refrazione">
+    <div class="tile-text">
+      <h2>Miopia, Ipermetropia e Astigmatismo</h2>
+      <p>Diagnosi e correzione dei principali difetti refrattivi attraverso un esame della refrazione accurato, con prescrizione per occhiali o lenti a contatto e consulenza per eventuale correzione chirurgica.</p>
+      <a href="/prenotazioni/" class="btn-white">Prenota una visita</a>
+    </div>
+    <div class="tile-media">
+      <img src="img/ottotipo.png" width="768" height="1024" alt="Visita oculistica completa" />
+    </div>
+  </section>
+
+  <section class="tile flip" id="s-glaucoma">
+    <div class="tile-text">
+      <h2>Glaucoma</h2>
+      <p>Valutazione completa per la diagnosi e il monitoraggio del glaucoma, con definizione del percorso terapeutico più appropriato e controlli periodici per valutare l'efficacia della terapia nel tempo.</p>
+      <a href="/prenotazioni/" class="btn-primary">Prenota una visita</a>
+    </div>
+    <div class="tile-media">
+      <img src="img/glaucoma.jpg" width="768" height="1024" alt="Visita oculistica completa" />
+    </div>
+  </section>
+
+  <section class="tile dark" id="s-maculopatia">
+    <div class="tile-text">
+      <h2>Maculopatia</h2>
+      <p>Diagnosi e monitoraggio delle patologie maculari attraverso valutazione clinica accurata e strumentale, con definizione del percorso terapeutico più adeguato e controlli periodici.</p>
+      <a href="/prenotazioni/" class="btn-white">Prenota una visita</a>
+    </div>
+    <div class="tile-media">
+      <img src="img/maculopatia.jpg" width="768" height="1024" alt="Visita oculistica completa" />
+    </div>
+  </section>
+
+  <section class="tile flip" id="s-cornea">
+    <div class="tile-text">
+      <h2>Patologie Corneali</h2>
+      <p>Diagnosi e gestione delle principali patologie della cornea, tra le quali cheratocono, distrofie corneali e ulcere corneali, con indicazione al più adeguato percorso diagnostico e terapeutico, anche chirurgico.</p>
+      <a href="/prenotazioni/" class="btn-primary">Prenota una visita</a>
+    </div>
+    <div class="tile-media">
+      <img src="img/cornea.jpg" width="768" height="1024" alt="Visita oculistica completa" />
+    </div>
+  </section>
+
+  <section class="tile dark" id="s-oct">
+    <div class="tile-text">
+      <h2>OCT Retinico</h2>
+      <p>Tomografia a coerenza ottica non invasiva ad altissima risoluzione degli strati retinici. Indispensabile per la diagnosi e il follow-up di maculopatie, glaucoma, edema retinico e neuropatie ottiche.</p>
+      <a href="/prenotazioni/" class="btn-white">Prenota una visita</a>
+    </div>
+    <div class="tile-media">
+      <img src="img/oct.jpeg" width="768" height="1024" alt="Visita oculistica completa" />
+    </div>
+  </section>
+
+  <section class="tile dark closing">
+    <h2>Prenditi cura della tua vista oggi.</h2>
+    <p>Scegli il giorno e l'orario più comodi per te. La prenotazione è rapida e immediata.</p>
+    <a href="/prenotazioni/" class="btn-white">Prenota una visita</a>
+  </section>
+
+</main>
 
 <!-- FOOTER -->
 <footer>
@@ -291,12 +340,14 @@
   overlay.addEventListener("click", closeDrawer);
   drawer.querySelectorAll("a").forEach(a => a.addEventListener("click", closeDrawer));
 
-  // ── Reveal on scroll ──
-  const reveals = document.querySelectorAll(".reveal");
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("visible"); });
-  }, { threshold: 0.12 });
-  reveals.forEach(el => observer.observe(el));
+  // ── Foto: leggero zoom-out quando la tile entra in vista ──
+  const tiles = document.querySelectorAll(".tile");
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add("in"); revealObs.unobserve(entry.target); }
+    });
+  }, { threshold: 0.2 });
+  tiles.forEach(el => revealObs.observe(el));
 </script>
 </body>
 </html>
