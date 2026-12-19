@@ -649,11 +649,16 @@ async function selezionaSede(idx) {
   } catch(e) {
     for (const key of state.giorniDisponibili) state.giorniLiberi.add(key);
   }
-  if (state.giorniDisponibili.size > 0) {
-    const primaData = [...state.giorniDisponibili].sort()[0];
+
+  // Apre il calendario sul mese della prima seduta NON satura.
+  // Se tutte sono sature, ripiega sulla prima seduta futura.
+  const giorniRef = state.giorniLiberi.size > 0 ? state.giorniLiberi : state.giorniDisponibili;
+  if (giorniRef.size > 0) {
+    const primaData = [...giorniRef].sort()[0];
     state.calYear  = parseInt(primaData.substring(0, 4));
     state.calMonth = parseInt(primaData.substring(5, 7)) - 1;
   }
+
   document.getElementById("btn1Next").disabled = false;
 }
 
